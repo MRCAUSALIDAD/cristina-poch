@@ -55,19 +55,21 @@ const repertorio = [
 ];
 
 const discos = [
-  {titulo: "Vuela", portada: 60, texto: "Un EP de homenaje firmado por Cristina Poch. Entre sus canciones están «Vuela» y «En mí»."},
-  {titulo: "Canciones discontinuas", portada: 52, texto: "Cristina escribió las letras y las melodías, puso la voz y dirigió la presentación teatral del álbum. La música y la producción son de Alex Culla. Incluye «Vivo», «No creas que te vas» y «Tot es mou».", fotos:[54]},
+  {titulo: "Vuela", portada: 60, texto: "Un homenaje en cuatro canciones, publicadas por Audiovisuals de Sarrià el 29 de septiembre de 2021."},
+  {titulo: "Canciones discontinuas", portada: 52, texto: "Cristina escribió las letras y las melodías, puso la voz y dirigió la presentación teatral del álbum. La música y la producción son de Alex Culla.", fotos:[54]},
   {titulo: "Ya estoy de vuelta", portada: 53, texto: "Una canción de Cristina Poch junto a Non Face Persons."},
   {titulo: "El paseo de las almas frágiles", portada: 57, texto: "Álbum de Cristina Poch con Pokhara. También forman parte de su discografía «Desierto», «Geni» y «Amor y duelo»."},
-  {titulo: "En un mismo cielo", portada: 56, texto: "Un álbum de Cristina Poch en su etapa con Pokhara. "}
+  {titulo: "En un mismo cielo", portada: 56, texto: "Un álbum de Cristina Poch en su etapa con Pokhara."}
 ];
 
 const canciones = [
-  {titulo:"El tren del mediodía", texto:"Melodía y letra de Cristina Poch, música de Alex Culla y voz de Andrea Perrone."},
+  {titulo:"El tren del mediodía", spotify:"4TBY0tdKTeG9eNlNJKLmFs", youtube:"gw5f0HYJJjM", texto:"Melodía y letra de Cristina Poch, música de Alex Culla y voz de Andrea Perrone."},
   {titulo:"¡Volveremos a abrazarnos!", texto:"Una colaboración con la cantautora Pepa Vives, autora de la letra. Cristina Poch compuso la música."},
   {titulo:"Canciones para Pepa Vives", texto:"«Todo desapareció», «Anyoro», «Ligada a tu piel», «No a mi lado», «Buscándote», «El amante», «No estoy», «Alas de sueños» y «Silenci»."},
-  {titulo:"Paz", texto:"Cristina Poch firma la melodía y la letra sobre la música de Alex Culla."},
-  {titulo:"Otros temas", texto:"«Momentos» y «El rap de un sextiañero»."}
+  {titulo:"Paz", youtube:"UVv2gAXrvu4", texto:"Cristina Poch firma la melodía y la letra sobre la música de Alex Culla."},
+  {titulo:"Momentos", spotify:"4oc4xT77sNryT0RyavL6kU", youtube:"G5uwEWzdvyk", texto:"Una colaboración con Non Face Persons."},
+  {titulo:"Llega mi hora final", youtube:"jv1DMylsCLU", texto:"Composición de Cristina Poch y Alex Culla para Non Face Persons."},
+  {titulo:"El rap de un sextiañero", texto:"Una canción del repertorio de Cristina Poch."}
 ];
 
 // Número de imagen, sección, pie de foto.

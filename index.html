@@ -5,13 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#150e0f">
   <title>Cristina Poch · Autora, directora de teatro y compositora musical</title>
-  <meta name="description" content="Teatro y música de Cristina Poch. Obras, canciones, fotografías y trayectoria de la autora, directora y compositora.">
+  <meta name="description" content="Teatro y música de Cristina Poch. Obras, canciones, vídeos, fotografías y trayectoria de la autora, directora y compositora.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Cristina Poch · Teatro y música">
+  <meta property="og:description" content="Obras, canciones, videoclips y encuentros con Cristina Poch, autora, directora de teatro y compositora musical.">
+  <meta property="og:url" content="https://mrcausalidad.github.io/cristina-poch/">
+  <meta property="og:image" content="https://mrcausalidad.github.io/cristina-poch/img/escena.webp">
+  <meta property="og:image:alt" content="Una silueta bajo los focos del escenario">
   <link rel="icon" href="estrella.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/instrument.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/instrument-italic.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="estilo.css">
-  <script defer src="archivo.js"></script>
-  <script defer src="escena.js"></script>
+  <link rel="stylesheet" href="estilo.css?v=2">
+  <script defer src="archivo.js?v=2"></script>
+  <script defer src="programa.js?v=2"></script>
+  <script defer src="escena.js?v=2"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -22,6 +29,10 @@
   <symbol id="ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.8" r=".65" fill="currentColor"/></symbol>
   <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.7"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.4 2.4m11.2 11.2L20 20M4 20l2.4-2.4M17.6 6.4 20 4"/></symbol>
   <symbol id="zoom" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></symbol>
+  <symbol id="youtube" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M12 4C2 4 1 4 1 12s1 8 11 8 11 0 11-8S22 4 12 4ZM10 8.5v7l6-3.5Z"/></symbol>
+  <symbol id="spotify" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="currentColor" stroke="none"/><path stroke="var(--platform-ink,#17100f)" stroke-width="1.7" d="M5.5 9Q12 6.9 18.5 10M6.5 12.5Q12 10.7 17.5 13.4M7.5 15.8Q12 14.5 16.3 16.6"/></symbol>
+  <symbol id="note" viewBox="0 0 24 24"><path d="M9 17V6L21 3v12M9 9l12-3"/><g fill="currentColor"><ellipse cx="6" cy="18" rx="3" ry="2.4"/><ellipse cx="18" cy="15.6" rx="3" ry="2.4"/></g></symbol>
 </svg>
 <header>
   <a class="brand" aria-label="Cristina Poch · Inicio" href="#inicio">C<i>P</i><svg aria-hidden="true"><use href="#star"/></svg></a>
@@ -29,6 +40,7 @@
     <a href="#inicio" aria-current="location">Inicio</a>
     <a href="#teatro">Teatro</a>
     <a href="#musica">Música</a>
+    <a href="#videos">Vídeos</a>
     <a href="#galeria">Galería</a>
     <a href="#sobre-mi">Sobre mí</a>
   </nav>
@@ -75,11 +87,33 @@
     <div class="section-title"><h2 id="t-musica">Música</h2><p>Composición, letra y voz</p></div>
     <div class="records">
       <div id="deck" aria-live="polite"></div>
-      <div id="albums" role="group" aria-label="Elegir proyecto musical"></div>
+      <div class="record-list">
+        <div id="albums" role="group" aria-label="Elegir proyecto musical"></div>
+        <div id="tracks"></div>
+      </div>
     </div>
     <details class="other"><summary>Más canciones y colaboraciones <svg aria-hidden="true"><use href="#plus"/></svg></summary>
       <div id="songs"></div>
     </details>
+  </div>
+</section>
+<section class="block" id="videos" aria-labelledby="t-videos">
+  <div class="wrap">
+    <div class="section-title"><h2 id="t-videos">En <i>pantalla</i></h2>
+      <a class="source" href="https://www.youtube.com/@crispoch4498/videos" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#youtube"/></svg>Canal de YouTube</a>
+    </div>
+    <div id="genres" role="group" aria-label="Tipo de vídeo"></div>
+    <div class="cinema">
+      <div id="feature" aria-live="polite"></div>
+      <div class="film-list">
+        <div id="queue" role="group" aria-label="Seleccionar vídeo"></div>
+        <div class="paging">
+          <button class="prev circle" aria-label="Vídeo anterior"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+          <span id="film-count"></span>
+          <button class="next circle" aria-label="Vídeo siguiente"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 <section class="paper block" id="galeria" aria-labelledby="t-gallery">
@@ -101,6 +135,10 @@
       <p>La música empezó en casa, escuchando a mi madre tocar el piano. A los trece años tuve mi primera guitarra. Entre el piano y la guitarra empecé a componer.</p>
     </div>
   </div>
+  <div class="wrap press">
+    <h3>Televisión <i>y coloquios</i></h3>
+    <div id="appearances"></div>
+  </div>
 </section>
 </main>
 <footer id="contacto">
@@ -108,12 +146,18 @@
   <h2>¿Hablamos?</h2>
   <a class="mail" href="mailto:cristinapochv@gmail.com">cristinapochv@gmail.com</a>
   <a class="instagram" href="https://www.instagram.com/pochmusica/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#ig"/></svg>@pochmusica</a>
+  <div class="platforms" aria-label="Perfiles musicales">
+    <a class="source" href="https://open.spotify.com/artist/4Aapi8AJE9oMELlAkcw55T" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#spotify"/></svg>Spotify</a>
+    <a class="source" href="https://www.youtube.com/@crispoch4498/videos" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#youtube"/></svg>YouTube</a>
+    <a class="source" href="https://www.youtube.com/channel/UCzmhMcXzfIbhSP0SYWxpaBQ" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#note"/></svg>Canal musical</a>
+  </div>
   <div class="credits"><span>© Cristina Poch</span><a href="#inicio">Volver al inicio <svg aria-hidden="true"><use href="#chevron"/></svg></a></div>
 </footer>
 <dialog id="library" aria-labelledby="t-archive">
   <button class="close circle" aria-label="Cerrar repertorio"><svg aria-hidden="true"><use href="#plus"/></svg></button>
   <h2 id="t-archive">Repertorio</h2>
   <p>Obras, adaptaciones y lecturas dramatizadas</p>
+  <label class="only-video"><input type="checkbox"> Solo obras con vídeo</label>
   <input type="search" aria-label="Buscar por título" placeholder="Buscar por título" autofocus>
   <p id="results" role="status"></p><ul></ul>
 </dialog>

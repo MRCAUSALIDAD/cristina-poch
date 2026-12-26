@@ -79,8 +79,8 @@ function showPhoto(step = 0) {
   $$('.viewbar button').forEach(button => button.hidden = !multiple);
   $('.viewbar p').innerHTML = caption + (multiple ? `<span>${position+1} / ${sequence.length}</span>` : '');
 }
-$('.prev').onclick = () => showPhoto(-1);
-$('.next').onclick = () => showPhoto(1);
+$('#viewer .prev').onclick = () => showPhoto(-1);
+$('#viewer .next').onclick = () => showPhoto(1);
 viewer.onkeydown = event => {
   if (event.key === 'ArrowLeft') showPhoto(-1);
   if (event.key === 'ArrowRight') showPhoto(1);
@@ -110,6 +110,30 @@ function media(item) {
 document.addEventListener('play', e => {
   $$('audio,video').forEach(player => { if (player !== e.target) player.pause(); });
 },true);
+
+// Enlaces a los catálogos originales
+const youtubeURL = id => 'https://www.youtube.com/watch?v=' + id;
+const spotifyURL = path => 'https://open.spotify.com/' + path;
+const newTab = 'target="_blank" rel="noopener noreferrer"';
+function external(href, glyph, label, title, css = 'source') {
+  return `<a class="${css}" href="${href}" ${newTab} aria-label="${label} · ${title} (nueva pestaña)">${icon(glyph)}${label}</a>`;
+}
+function listen(item) {
+  const links = [];
+  if (item.servicio || item.spotify) links.push(external(spotifyURL(item.servicio || 'track/' + item.spotify),'spotify','Spotify',item.titulo));
+  if (item.youtube) links.push(external(youtubeURL(item.youtube),'youtube','YouTube',item.titulo));
+  if (item.apple) links.push(external(item.apple,'note','Apple Music',item.titulo));
+  if (item.directo) links.push(external(youtubeURL(videos[item.directo][0]),'youtube','En directo',item.titulo));
+  return links.length ? '<div class="listen">' + links.join('') + '</div>' : '';
+}
+function theatreLinks(title) {
+  const group = escenas[title.split(' (')[0]];
+  if (!group) return '';
+  return '<div class="scenes">' + group.map(([key,caption]) =>
+    external(youtubeURL(videos[key][0]),'youtube',caption,title + ' en YouTube')
+  ).join('') + '</div>';
+}
+
 
 // Cartelera
 function playImages(item) {
@@ -141,7 +165,7 @@ obras.forEach((item, index) => {
       <button class="mobile-poster" aria-label="Ampliar cartel"><img src="${photo(item.cartel)}" alt="Cartel de ${item.titulo}"></button>
       <p>${item.texto}</p><p>${item.detalle}</p>
       <button class="document">${item.fotos ? 'Ver cartel y archivo' : 'Ver cartel'}</button>
-      ${media(item)}
+      ${theatreLinks(item.titulo)}${media(item)}
     </div>`;
   row.querySelector('h3 button').onclick = event => {
     const button = event.currentTarget;
@@ -154,18 +178,21 @@ obras.forEach((item, index) => {
 selectPlay(0);
 
 const library = $('#library');
-const search = $('#library input');
+const search = $('#library input[type="search"]');
+const withVideo = $('.only-video input');
 const normalize = str => str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'');
 function findTitles() {
   const query = normalize(search.value.trim());
-  const matches = repertorio.filter(title => normalize(title).includes(query));
+  const matches = repertorio.filter(title => normalize(title).includes(query) && (!withVideo.checked || escenas[title.split(' (')[0]]));
   $('#results').textContent = matches.length === 0 ? 'Sin coincidencias. Prueba con otra palabra.' :
     matches.length + (matches.length === 1 ? ' título' : ' títulos');
-  $('#library ul').innerHTML = matches.map(title => '<li>' + title + '</li>').join('');
+  $('#library ul').innerHTML = matches.map(title => '<li>' + title + theatreLinks(title) + '</li>').join('');
 }
 search.oninput = findTitles;
+withVideo.onchange = findTitles;
 $('#all-plays').onclick = () => {
   search.value = '';
+  withVideo.checked = false;
   findTitles();
   library.showModal();
   library.scrollTop = 0;
@@ -174,25 +201,99 @@ $('#all-plays').onclick = () => {
 // Discografía
 $('#albums').innerHTML = discos.map(item =>
   `<button aria-pressed="false"><img src="${photo(item.portada)}" alt="">${item.titulo}${icon('star')}</button>`).join('');
+
 function showAlbum(index) {
-  const item = discos[index];
-  $('#deck').innerHTML = `<div class="sleeve"><img src="${photo(item.portada)}" alt="Portada de ${item.titulo}"></div>
-    <h3>${item.titulo}</h3><p>${item.texto}</p>
+  const item = {...discos[index], ...publicaciones[discos[index].titulo]};
+  const cover = `<img src="${photo(item.portada)}" alt="Portada de ${item.titulo}">`;
+  const record = item.servicio
+    ? `<a class="sleeve" href="${spotifyURL(item.servicio)}" ${newTab} aria-label="Escuchar ${item.titulo} en Spotify (nueva pestaña)">${cover}<span>${icon('spotify')} Escuchar</span></a>`
+    : `<div class="sleeve">${cover}</div>`;
+  $('#deck').innerHTML = `${record}
+    <h3>${item.titulo}</h3>
+    <div class="record-info">${item.info || 'Pokhara · Archivo discográfico'}</div>
+    <p>${item.texto}</p>${listen(item)}
     ${item.fotos ? '<button class="document">Ver cartel de presentación</button>' : ''}
     ${media(item)}`;
   if (item.fotos) $('#deck .document').onclick = () => view(item.fotos.map(id => [id,item.titulo]));
+  $('#tracks').innerHTML = item.temas ? `
+    <h4>Canciones de <i>${item.titulo}</i></h4>
+    <ol>${item.temas.map(([titulo, spotify, youtube]) =>
+      `<li><span>${titulo}</span>${listen({titulo,spotify,youtube})}</li>`
+    ).join('')}</ol>` : '';
 }
 choices('#albums button', index => {
   showAlbum(index);
-  if (matchMedia('(max-width:620px)').matches) $('#deck').scrollIntoView({block:'start'});
+  if (matchMedia('(max-width:620px)').matches || $('#deck').getBoundingClientRect().top < 0)
+    $('#deck').scrollIntoView({block:'start'});
 });
 $('#albums button').setAttribute('aria-pressed','true');
 showAlbum(0);
 $('#songs').innerHTML = canciones.map(item =>
-  `<div><h3>${item.titulo}</h3><p>${item.texto}</p>${media(item)}</div>`).join('');
+  `<div><h3>${item.titulo}</h3><p>${item.texto}</p>${listen(item)}${media(item)}</div>`).join('');
 $('.other').ontoggle = event => {
-  if (!event.target.open) $$('#songs audio,#songs video').forEach(player => player.pause());
+  if (!event.target.open) document.querySelectorAll('#songs audio,#songs video').forEach(player => player.pause());
 };
+
+// Sala de proyección. Si una miniatura no carga, queda la imagen local del archivo.
+const catalogue = Object.values(videos);
+const genres = [...new Set(catalogue.map(row => row[2]))];
+const thumbnail = ([id,,,,fallback]) =>
+  `<span class="still" style="background-image:url('${photo(fallback)}')"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" referrerpolicy="no-referrer"></span>`;
+document.addEventListener('error', event => {
+  if (event.target.matches?.('.still img')) event.target.hidden = true;
+}, true);
+function showFilm([id, title, genre, detail, fallback]) {
+  $('#feature').innerHTML = `
+    <a class="projection" href="${youtubeURL(id)}" ${newTab} aria-label="Ver ${title} · ${detail} en YouTube (nueva pestaña)">
+      ${thumbnail([id,title,genre,detail,fallback])}
+      <span class="spot">${icon('play')}</span>
+      <span class="screen-info"><span>${genre}</span><strong>${title}</strong></span>
+    </a>
+    <div class="film-caption"><p>${detail}</p>
+      ${external(youtubeURL(id),'youtube','Ver en YouTube',title)}
+    </div>`;
+}
+function showGenre(index) {
+  const list = catalogue.filter(row => row[2] === genres[index]);
+  const queue = $('#queue');
+  queue.innerHTML = list.map((row,i) =>
+    `<button aria-pressed="${i===0}" aria-controls="feature">${thumbnail(row)}
+        <span>${row[1]}<small>${row[3]}</small></span>${icon('star')}</button>`
+  ).join('');
+  queue.scrollTop = 0;
+  queue.scrollLeft = 0;
+  let selected = 0;
+  function chooseFilm(i) {
+    selected = (i + list.length) % list.length;
+    showFilm(list[selected]);
+    $('#film-count').textContent = (selected + 1) + ' / ' + list.length;
+    const current = queue.children[selected];
+    const left = current.offsetLeft;
+    const top = current.offsetTop;
+    if (matchMedia('(max-width:800px)').matches) {
+      queue.scrollLeft = left;
+    } else if (top < queue.scrollTop || top + current.offsetHeight > queue.scrollTop + queue.clientHeight) {
+      queue.scrollTop = top - (queue.clientHeight - current.offsetHeight) / 2;
+    }
+  }
+  choices('#queue button', chooseFilm);
+  function step(delta) {
+    queue.children[(selected + delta + list.length) % list.length].click();
+  }
+  $('.paging .prev').onclick = () => step(-1);
+  $('.paging .next').onclick = () => step(1);
+  chooseFilm(0);
+}
+$('#genres').innerHTML = genres.map((label,i) =>
+  `<button aria-pressed="${!i}">${label}</button>`).join('');
+choices('#genres button', showGenre);
+showGenre(0);
+$('#appearances').innerHTML = ['sgae1','sgae2','badalona','realidadesTV','sabrinaTV','exit'].map(key => {
+  const row = videos[key];
+  return `<a href="${youtubeURL(row[0])}" ${newTab} aria-label="Ver ${row[1]} · ${row[3]} en YouTube (nueva pestaña)">
+    ${thumbnail(row)}<span>${row[1]}<small>${row[3]}</small></span>${icon('youtube')}</a>`;
+}).join('');
+
 
 // Galería
 let filtered = [], count = 0;
