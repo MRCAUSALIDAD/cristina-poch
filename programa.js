@@ -76,3 +76,14 @@ const publicaciones = {
     servicio: 'track/1xrBLsu1cgbTvlfxb7ahHQ', youtube: 'Ai0cz_8rudQ', info: 'Non Face Persons · Sencillo'
   }
 };
+
+// Archivos propios de la artista, cuando estén disponibles en la carpeta media.
+// En audio se usa el título de la canción. En vídeo, la clave de la entrada de videos.
+const archivosLocales = {audio: {}, video: {}};
+
+// Selección de teatro, entrevistas y coloquios para la sala.
+const salaYouTube = new Set([
+  'aposta', 'apostaBreve', 'sabrina', 'alfonso', 'realidades', 'terrat',
+  'locos', 'promesa', 'momentos', 'park', 'mafia', 'hotel',
+  'sgae1', 'sgae2', 'badalona', 'realidadesTV', 'sabrinaTV'
+]);

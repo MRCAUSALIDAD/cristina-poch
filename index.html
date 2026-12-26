@@ -15,10 +15,10 @@
   <link rel="icon" href="estrella.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/instrument.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/instrument-italic.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="estilo.css?v=2">
-  <script defer src="archivo.js?v=2"></script>
-  <script defer src="programa.js?v=2"></script>
-  <script defer src="escena.js?v=2"></script>
+  <link rel="stylesheet" href="estilo.css?v=3">
+  <script defer src="archivo.js?v=3"></script>
+  <script defer src="programa.js?v=3"></script>
+  <script defer src="escena.js?v=3"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -160,6 +160,24 @@
   <label class="only-video"><input type="checkbox"> Solo obras con vídeo</label>
   <input type="search" aria-label="Buscar por título" placeholder="Buscar por título" autofocus>
   <p id="results" role="status"></p><ul></ul>
+</dialog>
+<dialog id="sala" aria-labelledby="sala-title" aria-describedby="sala-detail">
+  <div class="sala-head">
+    <div><p id="sala-type"></p><h2 id="sala-title"></h2></div>
+    <button class="close circle" aria-label="Cerrar reproductor" autofocus><svg aria-hidden="true"><use href="#plus"/></svg></button>
+  </div>
+  <div id="sala-media"></div>
+  <div class="sala-footer">
+    <div>
+      <p id="sala-detail"></p>
+      <a id="sala-original" class="source" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#youtube"/></svg>Abrir en YouTube</a>
+    </div>
+    <div class="sala-nav">
+      <button class="prev circle" aria-label="Vídeo anterior"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+      <span id="sala-position"></span>
+      <button class="next circle" aria-label="Vídeo siguiente"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+    </div>
+  </div>
 </dialog>
 <dialog id="viewer" aria-label="Visor de fotografías">
   <button class="close circle" aria-label="Cerrar imagen" autofocus><svg aria-hidden="true"><use href="#plus"/></svg></button>

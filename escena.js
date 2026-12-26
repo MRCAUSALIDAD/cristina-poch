@@ -118,6 +118,80 @@ const newTab = 'target="_blank" rel="noopener noreferrer"';
 function external(href, glyph, label, title, css = 'source') {
   return `<a class="${css}" href="${href}" ${newTab} aria-label="${label} · ${title} (nueva pestaña)">${icon(glyph)}${label}</a>`;
 }
+// La sala comparte una sola pantalla entre fichas, repertorio y videoteca.
+const sala = $('#sala');
+const screenHost = $('#sala-media');
+const catalogue = Object.values(videos);
+const filmKeys = new Map(Object.entries(videos).map(([key,row]) => [row[0], key]));
+const fileFor = (type,key) => {
+  const path = archivosLocales[type][key];
+  return typeof path === 'string' && path.startsWith('media/') ? path : '';
+};
+const isLocalVideo = id => fileFor('video', filmKeys.get(id));
+const playsHere = id => Boolean(isLocalVideo(id) || salaYouTube.has(filmKeys.get(id)));
+
+function videoAttributes(id) {
+  return playsHere(id) ? `data-film="${id}" aria-haspopup="dialog"` : newTab;
+}
+
+function filmLink(row, label) {
+  const [id,title] = row;
+  const action = playsHere(id) ? 'Ver aquí' : 'Ver en YouTube en otra pestaña';
+  return `<a class="source" href="${youtubeURL(id)}" ${videoAttributes(id)}
+    aria-label="${action} · ${title} · ${label}">${icon(playsHere(id) ? 'play' : 'youtube')}${label}</a>`;
+}
+
+function playFilm(id) {
+  const film = catalogue.find(row => row[0] === id);
+  if (!film || !playsHere(id)) return;
+  const [,title,genre,detail] = film;
+  const group = catalogue.filter(row => row[2] === genre && playsHere(row[0]));
+  const index = group.indexOf(film);
+  $$('audio,video').forEach(player => player.pause());
+  screenHost.replaceChildren();
+  $('#sala-type').textContent = genre;
+  $('#sala-title').textContent = title;
+  $('#sala-detail').textContent = detail;
+  $('#sala-original').href = youtubeURL(id);
+  $('.sala-nav').hidden = group.length < 2;
+  $('#sala-position').textContent = (index + 1) + ' / ' + group.length;
+  const step = delta => playFilm(group[(index + group.length + delta) % group.length][0]);
+  $('.sala-nav .prev').onclick = () => step(-1);
+  $('.sala-nav .next').onclick = () => step(1);
+  if (!sala.open) sala.showModal();
+
+  const path = isLocalVideo(id);
+  if (path) {
+    const player = document.createElement('video');
+    player.src = path;
+    player.controls = player.playsInline = player.autoplay = true;
+    player.setAttribute('aria-label',title);
+    screenHost.append(player);
+  } else {
+    const frame = document.createElement('iframe');
+    frame.title = title + ' · ' + detail;
+    frame.allowFullscreen = true;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?playsinline=1&rel=0&autoplay=1';
+    screenHost.append(frame);
+  }
+  sala.scrollTop = 0;
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[data-film]');
+  if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  playFilm(link.dataset.film);
+});
+sala.addEventListener('close', () => screenHost.replaceChildren());
+
+function trackPlayer(title) {
+  const path = fileFor('audio',title);
+  return path ? media({titulo:title,audio:path}) : '';
+}
+
+
 function listen(item) {
   const links = [];
   if (item.servicio || item.spotify) links.push(external(spotifyURL(item.servicio || 'track/' + item.spotify),'spotify','Spotify',item.titulo));
@@ -130,7 +204,7 @@ function theatreLinks(title) {
   const group = escenas[title.split(' (')[0]];
   if (!group) return '';
   return '<div class="scenes">' + group.map(([key,caption]) =>
-    external(youtubeURL(videos[key][0]),'youtube',caption,title + ' en YouTube')
+    filmLink(videos[key],caption)
   ).join('') + '</div>';
 }
 
@@ -213,12 +287,12 @@ function showAlbum(index) {
     <div class="record-info">${item.info || 'Pokhara · Archivo discográfico'}</div>
     <p>${item.texto}</p>${listen(item)}
     ${item.fotos ? '<button class="document">Ver cartel de presentación</button>' : ''}
-    ${media(item)}`;
+    ${media(item)}${!item.temas && !item.audio ? trackPlayer(item.titulo) : ''}`;
   if (item.fotos) $('#deck .document').onclick = () => view(item.fotos.map(id => [id,item.titulo]));
   $('#tracks').innerHTML = item.temas ? `
     <h4>Canciones de <i>${item.titulo}</i></h4>
     <ol>${item.temas.map(([titulo, spotify, youtube]) =>
-      `<li><span>${titulo}</span>${listen({titulo,spotify,youtube})}</li>`
+      `<li><span>${titulo}</span>${listen({titulo,spotify,youtube})}${trackPlayer(titulo)}</li>`
     ).join('')}</ol>` : '';
 }
 choices('#albums button', index => {
@@ -229,14 +303,13 @@ choices('#albums button', index => {
 $('#albums button').setAttribute('aria-pressed','true');
 showAlbum(0);
 $('#songs').innerHTML = canciones.map(item =>
-  `<div><h3>${item.titulo}</h3><p>${item.texto}</p>${listen(item)}${media(item)}</div>`).join('');
+  `<div><h3>${item.titulo}</h3><p>${item.texto}</p>${listen(item)}${media(item)}${!item.audio ? trackPlayer(item.titulo) : ''}</div>`).join('');
 $('.other').ontoggle = event => {
   if (!event.target.open) document.querySelectorAll('#songs audio,#songs video').forEach(player => player.pause());
 };
 
 // Sala de proyección. Si una miniatura no carga, queda la imagen local del archivo.
-const catalogue = Object.values(videos);
-const genres = [...new Set(catalogue.map(row => row[2]))];
+const genres = ['Teatro', 'Televisión y coloquios', 'Videoclips', 'Directos'];
 const thumbnail = ([id,,,,fallback]) =>
   `<span class="still" style="background-image:url('${photo(fallback)}')"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" referrerpolicy="no-referrer"></span>`;
 document.addEventListener('error', event => {
@@ -244,13 +317,13 @@ document.addEventListener('error', event => {
 }, true);
 function showFilm([id, title, genre, detail, fallback]) {
   $('#feature').innerHTML = `
-    <a class="projection" href="${youtubeURL(id)}" ${newTab} aria-label="Ver ${title} · ${detail} en YouTube (nueva pestaña)">
+    <a class="projection" href="${youtubeURL(id)}" ${videoAttributes(id)} aria-label="Ver ${title} · ${detail} ${playsHere(id) ? 'en el portfolio' : 'en YouTube (nueva pestaña)'}">
       ${thumbnail([id,title,genre,detail,fallback])}
-      <span class="spot">${icon('play')}</span>
+      <span class="spot">${icon(playsHere(id) ? 'play' : 'youtube')}</span>
       <span class="screen-info"><span>${genre}</span><strong>${title}</strong></span>
     </a>
     <div class="film-caption"><p>${detail}</p>
-      ${external(youtubeURL(id),'youtube','Ver en YouTube',title)}
+       ${filmLink([id,title],playsHere(id) ? 'Reproducir aquí' : 'Ver en YouTube')}
     </div>`;
 }
 function showGenre(index) {
@@ -290,8 +363,8 @@ choices('#genres button', showGenre);
 showGenre(0);
 $('#appearances').innerHTML = ['sgae1','sgae2','badalona','realidadesTV','sabrinaTV','exit'].map(key => {
   const row = videos[key];
-  return `<a href="${youtubeURL(row[0])}" ${newTab} aria-label="Ver ${row[1]} · ${row[3]} en YouTube (nueva pestaña)">
-    ${thumbnail(row)}<span>${row[1]}<small>${row[3]}</small></span>${icon('youtube')}</a>`;
+  return `<a href="${youtubeURL(row[0])}" ${videoAttributes(row[0])} aria-label="Ver ${row[1]} · ${row[3]} ${playsHere(row[0]) ? 'en el portfolio' : 'en YouTube (nueva pestaña)'}">
+    ${thumbnail(row)}<span>${row[1]}<small>${row[3]}</small></span>${icon(playsHere(row[0]) ? 'play' : 'youtube')}</a>`;
 }).join('');
 
 

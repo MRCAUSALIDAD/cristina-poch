@@ -377,3 +377,35 @@ a.sleeve:hover:before,a.sleeve:focus-visible:before{transform:translateX(6%) rot
   .platforms{gap:0 16px}
   .source{font-size:.91rem}
 }
+
+/* Sala de vídeo */
+#sala{width:min(94vw,1060px,max(560px,calc((100dvh - 222px) * 1.7778)));max-width:none;max-height:96dvh;background:#1a1212;color:var(--cream);border:1px solid #fff5e32e;border-radius:12px;box-shadow:0 36px 160px #000b}
+#sala::backdrop{background:#0b0606e6;backdrop-filter:blur(9px)}
+.sala-head,.sala-footer,.sala-nav{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sala-head,.sala-footer{padding:18px 26px}
+.sala-head .close{position:static;flex-shrink:0}
+#sala-type{font-size:.875rem;letter-spacing:.08em;color:#ff9677;margin-bottom:6px}
+#sala-title{font-size:clamp(2rem,4vw,3.35rem);line-height:1;letter-spacing:-.02em}
+#sala-detail{font-size:1rem;color:#f6ebde}
+#sala-original{color:#ff9979;font-size:.92rem}
+#sala-original:hover{text-decoration:underline;text-underline-offset:4px}
+#sala-media{aspect-ratio:16/9;width:100%;min-height:200px;background:#050505;display:grid;grid-template:100% / 100%}
+#sala-media :is(iframe,video){width:100%;height:100%;display:block;max-height:none;min-height:200px;border:none;margin:0}
+.sala-nav{flex-shrink:0;font-size:.96rem;font-variant-numeric:tabular-nums}
+#sala-position{min-width:3.3em;text-align:center}
+#tracks li:has(audio){flex-wrap:wrap;row-gap:0}
+#tracks audio{margin:4px 0 10px}
+@media(max-width:620px){
+  .sala-head,.sala-footer{padding:16px}
+  .sala-footer{flex-direction:column;align-items:stretch;gap:10px}
+  .sala-nav{justify-content:center;border-top:1px solid #fff5e330;padding-top:14px}
+  #sala-type{font-size:.83rem}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #sala{width:100%;height:100dvh;max-height:100dvh;border-radius:0}
+  .sala-head{position:sticky;top:0;background:#1a1212;padding:4px 15px;z-index:1}
+  #sala-type{display:none}
+  #sala-title{font-size:1.55rem}
+  #sala-media{height:calc(100dvh - 58px);aspect-ratio:auto}
+  .sala-footer{flex-direction:row}
+}
