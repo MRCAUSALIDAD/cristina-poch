@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#150e0f">
+  <title>Cristina Poch · Autora, directora de teatro y compositora musical</title>
+  <meta name="description" content="Teatro y música de Cristina Poch. Obras, canciones, fotografías y trayectoria de la autora, directora y compositora.">
+  <link rel="icon" href="estrella.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/instrument.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/instrument-italic.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="estilo.css">
+  <script defer src="archivo.js"></script>
+  <script defer src="escena.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="star" viewBox="0 0 48 56"><path fill="currentColor" stroke="none" d="M24 0Q26 26 48 28Q26 29 24 56Q22 30 0 28Q22 26 24 0"/></symbol>
+  <symbol id="email" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></symbol>
+  <symbol id="ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.8" r=".65" fill="currentColor"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.7"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.4 2.4m11.2 11.2L20 20M4 20l2.4-2.4M17.6 6.4 20 4"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+</svg>
+<header>
+  <a class="brand" aria-label="Cristina Poch · Inicio" href="#inicio">C<i>P</i><svg aria-hidden="true"><use href="#star"/></svg></a>
+  <nav aria-label="Principal" id="nav">
+    <a href="#inicio" aria-current="location">Inicio</a>
+    <a href="#teatro">Teatro</a>
+    <a href="#musica">Música</a>
+    <a href="#galeria">Galería</a>
+    <a href="#sobre-mi">Sobre mí</a>
+  </nav>
+  <a class="contact" href="#contacto"><svg aria-hidden="true"><use href="#email"/></svg>Contacto</a>
+  <button id="menu" aria-label="Abrir menú" aria-controls="nav" aria-expanded="false"><span></span><span></span></button>
+</header>
+<main>
+<section class="hero" id="inicio" aria-labelledby="nombre">
+  <div class="stage">
+    <img src="img/escena.webp" alt="" fetchpriority="high">
+    <div class="dust" aria-hidden="true"></div>
+  </div>
+  <div class="bill">
+    <h1 id="nombre">Cristina
+      <span class="surname"><i>Poch</i>
+        <svg class="shine" viewBox="0 0 112 112" aria-hidden="true"><use href="#star" x="0" y="16" width="73" height="83"/><use href="#star" x="68" y="0" width="29" height="35"/><use href="#star" x="67" y="80" width="18" height="21"/></svg>
+        <svg class="stroke" viewBox="0 0 365 49" aria-hidden="true"><path fill="currentColor" stroke="none" d="M2 32C25 21 112 9 210 5Q293 1 349 5C361 6 365 10 358 12C309 13 199 21 121 41Q116 43 112 40Q127 32 169 24L265 10Q104 17 10 37Q-4 38 2 32"/></svg>
+      </span>
+    </h1>
+    <p class="roles"><span>Autora</span> <svg aria-hidden="true"><use href="#star"/></svg> <span>Directora de teatro</span> <svg aria-hidden="true"><use href="#star"/></svg> <span>Compositora musical</span></p>
+  </div>
+  <div class="orchestra">
+    <a href="#teatro" class="discover"><span class="circle"><svg aria-hidden="true"><use href="#chevron"/></svg></span>Explorar obra</a>
+    <div class="lights" role="group" aria-label="Cambiar la luz de escena">
+      <span><svg aria-hidden="true"><use href="#sun"/></svg>Luz de escena</span>
+      <button aria-pressed="true" title="Luz ámbar" aria-label="Luz ámbar"></button>
+      <button aria-pressed="false" title="Luz rosa" aria-label="Luz rosa"></button>
+      <button aria-pressed="false" title="Luz azul" aria-label="Luz azul"></button>
+    </div>
+  </div>
+</section>
+<section class="paper block" id="teatro" aria-labelledby="t-teatro">
+  <div class="wrap">
+    <div class="section-title"><h2 id="t-teatro">Teatro</h2><p>Autoría y dirección</p></div>
+    <div class="plays">
+      <div class="play-art"></div>
+      <div><div id="play-list"></div>
+      <button class="pill" id="all-plays">Ver todo el repertorio <svg aria-hidden="true"><use href="#plus"/></svg></button></div>
+    </div>
+  </div>
+</section>
+<section class="block" id="musica" aria-labelledby="t-musica">
+  <div class="wrap">
+    <div class="section-title"><h2 id="t-musica">Música</h2><p>Composición, letra y voz</p></div>
+    <div class="records">
+      <div id="deck" aria-live="polite"></div>
+      <div id="albums" role="group" aria-label="Elegir proyecto musical"></div>
+    </div>
+    <details class="other"><summary>Más canciones y colaboraciones <svg aria-hidden="true"><use href="#plus"/></svg></summary>
+      <div id="songs"></div>
+    </details>
+  </div>
+</section>
+<section class="paper block" id="galeria" aria-labelledby="t-gallery">
+  <div class="wrap">
+    <div class="section-title"><h2 id="t-gallery">Galería</h2>
+      <div id="filters" role="group" aria-label="Filtrar fotos"><button aria-pressed="true">Todas</button><button aria-pressed="false">Teatro</button><button aria-pressed="false">Música</button></div>
+    </div>
+    <div id="photos"></div>
+    <button class="pill" id="more">Ver más fotos <svg aria-hidden="true"><use href="#plus"/></svg></button>
+  </div>
+</section>
+<section class="block" id="sobre-mi" aria-labelledby="t-about">
+  <div class="wrap bio">
+    <figure><img src="img/45.webp" alt="Cristina Poch junto al teclado en el estudio"><img src="img/29.webp" alt="Retrato de Cristina Poch al aire libre"></figure>
+    <div>
+      <h2 id="t-about">Sobre <i>mí</i></h2>
+      <p>Me formé como actriz en el Institut del Teatre de Barcelona y me diplomé en doblaje. He trabajado en cine, televisión y teatro, aunque buena parte de mi vida entre bambalinas la he pasado escribiendo, dirigiendo y dando clase.</p>
+      <p>En 2001 fundé Pokhara Teatral. Durante veinte años dirigí el centro y enseñé interpretación. También he acompañado a actores y cantantes en la preparación de sus actuaciones.</p>
+      <p>La música empezó en casa, escuchando a mi madre tocar el piano. A los trece años tuve mi primera guitarra. Entre el piano y la guitarra empecé a componer.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer id="contacto">
+  <svg aria-hidden="true"><use href="#star"/></svg>
+  <h2>¿Hablamos?</h2>
+  <a class="mail" href="mailto:cristinapochv@gmail.com">cristinapochv@gmail.com</a>
+  <a class="instagram" href="https://www.instagram.com/pochmusica/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#ig"/></svg>@pochmusica</a>
+  <div class="credits"><span>© Cristina Poch</span><a href="#inicio">Volver al inicio <svg aria-hidden="true"><use href="#chevron"/></svg></a></div>
+</footer>
+<dialog id="library" aria-labelledby="t-archive">
+  <button class="close circle" aria-label="Cerrar repertorio"><svg aria-hidden="true"><use href="#plus"/></svg></button>
+  <h2 id="t-archive">Repertorio</h2>
+  <p>Obras, adaptaciones y lecturas dramatizadas</p>
+  <input type="search" aria-label="Buscar por título" placeholder="Buscar por título" autofocus>
+  <p id="results" role="status"></p><ul></ul>
+</dialog>
+<dialog id="viewer" aria-label="Visor de fotografías">
+  <button class="close circle" aria-label="Cerrar imagen" autofocus><svg aria-hidden="true"><use href="#plus"/></svg></button>
+  <div class="screen"><img alt=""></div>
+  <div class="viewbar">
+    <button class="circle prev" aria-label="Imagen anterior"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+    <p aria-live="polite"></p>
+    <button class="circle next" aria-label="Imagen siguiente"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+  </div>
+</dialog>
+</body>
+</html>
